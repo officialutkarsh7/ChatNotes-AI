@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import StudyGuide from "./study-guide";
 import { BookOpen, Sun, Moon, Play, FileText, Sparkles, ListChecks, MessageSquare, Layers } from "lucide-react";
 
 const modules = [
@@ -66,7 +65,7 @@ export default function Home() {
           {busy && <p role="status" className="muted text-sm mt-3">Preparing your study guide. Long lectures may take several minutes.</p>}
           {error && <p role="alert" className="mt-3 text-sm" style={{color:paper?"#a12727":"#ffaaaa"}}>{error}</p>}
         </section>
-        {material && <section className="source-card mt-8" aria-label="Generated study guide"><div className="source-head"><h2>Your study guide</h2><button className="primary" onClick={download}>Download Markdown</button></div><div className="study-output"><ReactMarkdown remarkPlugins={[remarkGfm]}>{material}</ReactMarkdown></div></section>}
+        {material && <section className="source-card mt-8" aria-label="Generated study guide"><div className="source-head"><h2>Your study guide</h2><button className="primary" onClick={download}>Download Markdown</button></div><StudyGuide material={material}/></section>}
         <div className="toolkit-title"><h2>Your learning toolkit</h2><span className="muted text-xs">04 MODULES</span></div>
         <section className="modules" aria-label="Learning modules">
           {modules.map(({icon: Icon,title,description},i) => <article className="module" key={title}><div className="module-top"><Icon size={24}/><span className="text-xs">0{i+1}</span></div><h3>{title}</h3><p>{description}</p></article>)}
