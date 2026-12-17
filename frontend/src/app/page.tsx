@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { BookOpen, Sun, Moon, Youtube, FileText, Sparkles, ListChecks, MessageSquare, Layers } from "lucide-react";
+import { BookOpen, Sun, Moon, Play, FileText, Sparkles, ListChecks, MessageSquare, Layers } from "lucide-react";
 
 const modules = [
   { icon: BookOpen, title: "Understand", description: "Structured notes that make complex concepts clear." },
@@ -33,7 +33,7 @@ export default function Home() {
           <div className="source-head">
             <div><h2>Create a study session</h2><p className="muted text-sm mt-1">Start with a lecture or your own transcript.</p></div>
             <div className="source-toggle" aria-label="Source type">
-              <button aria-pressed={mode === "youtube"} onClick={() => setMode("youtube")}><Youtube size={16}/> YouTube</button>
+              <button aria-pressed={mode === "youtube"} onClick={() => setMode("youtube")}><Play size={16}/> YouTube</button>
               <button aria-pressed={mode === "transcript"} onClick={() => setMode("transcript")}><FileText size={16}/> Transcript</button>
             </div>
           </div>
