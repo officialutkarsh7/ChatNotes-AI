@@ -1,11 +1,11 @@
 from flask import Flask, request, jsonify
 from dotenv import load_dotenv
 from transcript import fetch_transcript, video_id
-from generator import generate_material
+from generator import generate_material, MAX_TRANSCRIPT
 
 load_dotenv()
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 512 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
 
 @app.get("/health")
 def health():
@@ -29,8 +29,8 @@ def generate():
             transcript = fetch_transcript(url)
         except Exception:
             return jsonify(error="Captions unavailable. Paste the transcript manually."), 422
-    if not 30 <= len(transcript) <= 100000:
-        return jsonify(error="Transcript must contain 30–100,000 characters."), 400
+    if not 30 <= len(transcript) <= MAX_TRANSCRIPT:
+        return jsonify(error="Transcript must contain 30–500,000 characters."), 400
     try:
         return jsonify(material=generate_material(transcript))
     except Exception as exc:
