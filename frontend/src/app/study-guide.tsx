@@ -26,6 +26,7 @@ export default function StudyGuide({material}:{material:string}){
   const [tab,setTab]=useState<Tab>("Full guide");
   const [answers,setAnswers]=useState<Record<number,string>>({});
   const [index,setIndex]=useState(0);
+  const [questionIndex,setQuestionIndex]=useState(0);
   const [flipped,setFlipped]=useState(false);
   const sections=splitSections(material);
   const quiz=items(sections.MCQs||"").map(item=>{
@@ -41,8 +42,12 @@ export default function StudyGuide({material}:{material:string}){
   return <div>
     <nav className="study-tabs" aria-label="Study sections">{tabs.map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</nav>
     {tab==="Full guide"?<Markdown text={material}/>:tab==="Notes"?fallback():tab==="MCQs"&&validQuiz?<div className="study-stack">
-      <div className="study-summary"><strong>Score: {score} / {quiz.length}</strong><span>{Object.keys(answers).length} answered</span><button onClick={()=>setAnswers({})}>Reset quiz</button></div>
-      {quiz.map((q,i)=><article className="study-item" key={i}><Markdown text={q.question}/>{q.options.map(o=><button key={o.key} className="quiz-option" disabled={answers[i]!==undefined} data-result={answers[i]!==undefined?(o.key===q.correct?"correct":answers[i]===o.key?"wrong":""):""} onClick={()=>setAnswers(a=>({...a,[i]:o.key}))}>{o.key}. {o.text}</button>)}{answers[i]!==undefined&&<p role="status" className="mt-3">{answers[i]===q.correct?"Correct!":"Correct answer: "+q.correct}</p>}</article>)}
+      <div className="study-summary"><div><p className="eyebrow">KNOWLEDGE CHECK</p><h3 className="text-xl font-semibold">Practice session</h3></div><strong>Score: {score} / {quiz.length}</strong><button onClick={()=>{setAnswers({});setQuestionIndex(0)}}>Reset quiz</button></div>
+      <div className="study-summary"><span>Question {questionIndex+1} of {quiz.length}</span><span>{Object.keys(answers).length} answered</span></div>
+      <progress className="quiz-progress" aria-label="Quiz completion" value={Object.keys(answers).length} max={quiz.length}/>
+      {quiz.slice(questionIndex,questionIndex+1).map(q=><article className="study-item" key={questionIndex}><p className="eyebrow">QUESTION {String(questionIndex+1).padStart(2,"0")}</p><div className="quiz-question"><Markdown text={q.question}/></div>{q.options.map(o=><button key={o.key} className="quiz-option" disabled={answers[questionIndex]!==undefined} data-result={answers[questionIndex]!==undefined?(o.key===q.correct?"correct":answers[questionIndex]===o.key?"wrong":""):""} onClick={()=>setAnswers(a=>({...a,[questionIndex]:o.key}))}><span className="option-letter">{o.key}</span><span className="option-text">{o.text}</span><span aria-hidden="true">{answers[questionIndex]!==undefined&&o.key===q.correct?"✓":answers[questionIndex]===o.key?"✕":"○"}</span></button>)}{answers[questionIndex]!==undefined&&<p role="status" className="mt-3">{answers[questionIndex]===q.correct?"Correct!":"Incorrect. Correct answer: "+q.correct}</p>}</article>)}
+      <div className="study-summary"><button disabled={questionIndex===0} onClick={()=>setQuestionIndex(i=>i-1)}>Previous</button><button disabled={questionIndex===quiz.length-1} onClick={()=>setQuestionIndex(i=>i+1)}>Next question</button></div>
+      {Object.keys(answers).length===quiz.length&&<p role="status">Quiz complete. Final score: {score} / {quiz.length}.</p>}
     </div>:tab==="FAQs"&&faqs.length?<div className="study-stack">{faqs.map((q,i)=><details className="study-item" key={i}><summary>{q.question}</summary><Markdown text={q.answer}/></details>)}</div>:tab==="Flashcards"&&cards.length?<div className="study-stack">
       <p className="muted text-sm">Card {index+1} of {cards.length}</p>
       <div className="recall-card"><p className="eyebrow">{flipped?"ANSWER":"QUESTION"}</p><Markdown text={flipped?cards[index].answer:cards[index].question}/><button className="primary" onClick={()=>setFlipped(f=>!f)}>{flipped?"Show question":"Reveal answer"}</button></div>
