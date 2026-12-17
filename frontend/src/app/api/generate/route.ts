@@ -1,4 +1,3 @@
-export const runtime = "nodejs";
 export async function POST(request: Request) {
   let data;
   try { data = await request.json(); } catch { return Response.json({error:"Invalid JSON."},{status:400}); }
