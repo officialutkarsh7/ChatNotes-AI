@@ -74,3 +74,7 @@ body { margin:0; font-family:var(--font-geist-sans),Arial,sans-serif; }
 .workspace button:not(:disabled):hover{filter:brightness(1.08)}
 @media(max-width:480px){.topbar{padding:14px 12px}.content{padding-inline:14px}.study-item,.recall-card{padding:14px}.result-actions{width:100%}.result-actions button{flex:1}.study-tabs button{padding:8px 10px}.quiz-option{padding:9px}}
 @media(prefers-reduced-motion:reduce){.workspace button{transition:none}.loading-ring{animation:none}}
+
+.workspace .quiz-option:disabled {opacity:1;cursor:default;}
+.workspace .source-card input:autofill {box-shadow:0 0 0 1000px var(--bg) inset; -webkit-text-fill-color:var(--ink);}
+.workspace .source-card input:-webkit-autofill {box-shadow:0 0 0 1000px var(--bg) inset; -webkit-text-fill-color:var(--ink);}
