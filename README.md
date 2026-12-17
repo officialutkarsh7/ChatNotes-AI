@@ -1,37 +1,65 @@
 # ChatNotesAI
 
-AI-powered study companion that transforms YouTube captions and manually supplied transcripts into structured learning material.
+**Knowledge, distilled.** — Learn deeper. Remember longer.
+
+An AI-powered study workspace that transforms YouTube captions and manual transcripts into structured notes, interactive quizzes, FAQs and flashcards.
 
 ## Features
 
-- YouTube caption extraction in English and Hindi, with manual transcript fallback.
-- Study notes, MCQs with answers, FAQs and flashcards.
-- Long transcript support up to 500,000 characters.
-- Separate study sections and complete Markdown guide download.
-- Dark navy Streamlit dashboard.
-- Input validation and API error handling.
+- English and Hindi YouTube captions, with manual transcript fallback.
+- Long lecture support up to 500,000 characters using chunked summarization.
+- Interactive MCQs with instant feedback, progress, scoring and reset.
+- Expandable FAQs and active-recall flashcards.
+- Full Markdown guide and download.
+- Original Obsidian Dark and Paper & Ink Light themes, persistent appearance and responsive layout.
+
+## Screenshots
+
+### Obsidian Dark
+![Dark homepage](docs/screenshots/homepage-dark.webp)
+
+### Paper & Ink Light
+![Light homepage](docs/screenshots/homepage-light.webp)
+
+### Learning workspace
+
+| Study notes | Interactive quiz |
+| --- | --- |
+| ![Notes](docs/screenshots/study-notes.webp) | ![Quiz](docs/screenshots/mcq-quiz.webp) |
+| **FAQs** | **Flashcards** |
+| ![FAQs](docs/screenshots/faqs.webp) | ![Flashcards](docs/screenshots/flashcards.webp) |
 
 ## Technology stack
 
-Python · Flask · Streamlit · Gemini API · youtube-transcript-api · pytest
+| Layer | Technologies |
+| --- | --- |
+| Frontend | Next.js, React, TypeScript, Tailwind CSS, Lucide |
+| Backend | Python, Flask REST API |
+| AI | Google Gemini API |
+| Transcript extraction | youtube-transcript-api |
+| Testing | pytest, ESLint, TypeScript |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A[YouTube URL or manual transcript] --> B[Streamlit dashboard]
+    A[Next.js study workspace] --> B[Next.js API route]
     B --> C[Flask REST API]
     C --> D[Extract and validate transcript]
-    D --> E{Over 80000 characters?}
-    E -->|Yes| F[Split and summarize segments]
-    F --> G[Combine summaries with Gemini]
+    D --> E{Long transcript?}
+    E -->|Yes| F[Summarize chunks]
+    F --> G[Gemini study guide generation]
     E -->|No| G
-    G --> H[Study guide and Markdown download]
+    G --> C
+    C --> B
+    B --> A
 ```
 
-Long transcripts are split near word boundaries, summarized individually, then combined into a coherent study guide. No transcript is deliberately truncated.
+The Gemini key stays on the Python backend. Transcripts over 80,000 characters are split near word boundaries and summarized before final generation.
 
-## Local setup (Windows PowerShell)
+## Getting started
+
+Requires Python 3.11 and a compatible Node.js version (20.9+; use a supported LTS release).
 
 ```powershell
 git clone https://github.com/officialutkarsh7/ChatNotes-AI.git
@@ -43,27 +71,41 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Get an API key from [Google AI Studio](https://aistudio.google.com/apikey). Set GEMINI_API_KEY and an available GEMINI_MODEL in your local .env file. Never commit credentials.
+Configure GEMINI_API_KEY and an available GEMINI_MODEL in .env. Obtain a key from [Google AI Studio](https://aistudio.google.com/apikey). Never commit credentials.
 
-Start the backend with `python app.py`. In a second activated terminal run `python -m streamlit run dashboard.py`. Open http://localhost:8501.
+Start Flask with `python app.py`. In a second terminal from the repository root:
 
-See [RUN_GUIDE.md](RUN_GUIDE.md) for additional instructions.
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. See [RUN_GUIDE.md](RUN_GUIDE.md) for production mode and troubleshooting.
 
 ## API
 
-- GET /health — health check.
-- POST /generate — accepts a JSON object containing url or transcript; returns generated material or an error.
+- Flask GET /health — health check.
+- Flask POST /generate — JSON with url and transcript strings; manual transcript takes precedence.
+- Next.js POST /api/generate — server-side proxy to Flask.
+- Success returns material (Markdown); failures return error.
 
-## Testing
+## Quality checks
 
 ```powershell
 python -m pytest -q
+cd frontend
+npm run lint
+npx tsc --noEmit
+npm run build
 ```
 
-Tests cover health, URL validation, manual generation, caption failure, long transcript handling, limits and chunking. External AI calls are mocked in automated tests.
+Backend tests mock external AI calls. Real generation requires a valid key and available quota.
 
 ## Limitations
 
-Caption availability depends on YouTube. Long videos require multiple API calls and may encounter quota or timeout limits. Summarization can omit details, and AI-generated content may contain errors. Section tabs use Markdown heading detection; the full guide remains available if detection fails.
+YouTube caption availability varies. Long lectures may encounter quota or timeout limits. AI summaries can omit details or contain errors. Interactive modules depend on generated Markdown structure; the original full guide remains available as fallback. Sessions are not stored in a database. The earlier Streamlit dashboard is retained as a legacy interface.
 
-This is a local portfolio project; public deployment is not configured.
+Public deployment is not configured.
+
+**Author:** [Utkarsh Shukla](https://github.com/officialutkarsh7)
