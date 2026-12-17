@@ -1,26 +1,36 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+body { margin:0; font-family:var(--font-geist-sans),Arial,sans-serif; }
+.workspace { --bg:#141414; --panel:#1d1d1d; --ink:#eee8dc; --muted:#aaa69e; --line:#383632; --accent:#d4c4a4; --button:#141414; min-height:100vh; background:var(--bg); color:var(--ink); }
+.workspace.paper { --bg:#f6f3ec; --panel:#fffefa; --ink:#293c32; --muted:#626e65; --line:#dcd8ce; --accent:#345747; --button:#fff; }
+.workspace button { cursor:pointer; }
+.workspace button:disabled { cursor:not-allowed; opacity:.5; }
+.workspace :focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:20px clamp(20px,5vw,72px); border-bottom:1px solid var(--line); }
+.brand { display:flex; align-items:center; gap:12px; font-weight:650; letter-spacing:-.04em; font-size:21px; }
+.brand-mark { background:var(--accent); color:var(--button); padding:9px; border-radius:10px; }
+.theme-toggle,.source-toggle { display:flex; gap:4px; padding:4px; border:1px solid var(--line); border-radius:10px; }
+.theme-toggle button,.source-toggle button { padding:8px 12px; border-radius:6px; color:var(--muted); display:flex; align-items:center; gap:6px; font-size:13px; }
+.theme-toggle button[aria-pressed=true],.source-toggle button[aria-pressed=true] { background:var(--accent); color:var(--button); }
+.content { max-width:1080px; margin:auto; padding:64px 24px 36px; }
+.eyebrow { color:var(--accent); font-size:11px; letter-spacing:.18em; font-weight:600; }
+.hero h1 { font-size:clamp(40px,6vw,76px); letter-spacing:-.065em; line-height:1.08; margin:16px 0; font-weight:550; }
+.muted { color:var(--muted); }
+.hero { margin-bottom:36px; }
+.source-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:clamp(20px,4vw,32px); }
+.source-head { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
+.source-head h2 { font-size:21px; font-weight:600; letter-spacing:-.03em; }
+.source-card label { display:block; font-size:13px; margin-bottom:8px; }
+.source-card input,.source-card textarea { display:block; width:100%; background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:14px; color:var(--ink); }
+.source-card textarea { min-height:150px; resize:vertical; }
+.source-footer { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-top:18px; }
+.primary { display:flex; align-items:center; justify-content:center; gap:10px; background:var(--accent); color:var(--button); padding:13px 20px; border-radius:9px; font-weight:600; }
+.toolkit-title { margin:38px 0 16px; display:flex; justify-content:space-between; align-items:center; }
+.toolkit-title h2 { font-size:19px; font-weight:600; }
+.modules { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.module { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; }
+.module-top { display:flex; justify-content:space-between; color:var(--accent); margin-bottom:25px; }
+.module h3 { font-size:18px; font-weight:600; margin-bottom:5px; }
+.module p { font-size:13px; line-height:1.5; color:var(--muted); }
+.foot { border-top:1px solid var(--line); margin-top:40px; padding-top:18px; font-size:12px; color:var(--muted); }
+@media(max-width:720px){.modules{grid-template-columns:repeat(2,minmax(0,1fr));}.content{padding-top:40px}.theme-toggle button span{display:none}}
+@media(max-width:420px){.source-footer .primary{width:100%}.module{padding:14px}.source-toggle button{padding:8px}.brand{font-size:18px}}
