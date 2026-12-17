@@ -16,9 +16,9 @@ url = st.text_input("YouTube video URL") if mode == "YouTube URL" else ""
 transcript = st.text_area("Paste transcript", height=220) if mode == "Manual transcript" else ""
 if st.button("Generate study material", type="primary"):
     st.session_state.pop("material", None)
-    with st.spinner("Preparing your study material..."):
+    with st.spinner("Preparing study material... Long videos may take several minutes."):
         try:
-            response = requests.post(os.getenv("CHATNOTES_API_URL", "http://127.0.0.1:5000").rstrip("/") + "/generate", json={"url": url, "transcript": transcript}, timeout=180)
+            response = requests.post(os.getenv("CHATNOTES_API_URL", "http://127.0.0.1:5000").rstrip("/") + "/generate", json={"url": url, "transcript": transcript}, timeout=(10, 900))
             data = response.json()
             if response.ok:
                 st.session_state["material"] = data["material"]
