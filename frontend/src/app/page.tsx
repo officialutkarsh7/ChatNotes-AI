@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { BookOpen, Sun, Moon, Play, FileText, Sparkles, ListChecks, MessageSquare, Layers } from "lucide-react";
 
 const modules = [
@@ -14,6 +16,25 @@ export default function Home() {
   const [mode, setMode] = useState<"youtube" | "transcript">("youtube");
   const [url, setUrl] = useState("");
   const [transcript, setTranscript] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [material, setMaterial] = useState("");
+  async function generate() {
+    setBusy(true); setError(""); setMaterial("");
+    try {
+      const response = await fetch("/api/generate", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:mode==="youtube"?url.trim():"",transcript:mode==="transcript"?transcript.trim():""})});
+      const data = await response.json();
+      if (!response.ok || typeof data.material !== "string") throw new Error(data.error || "Generation failed.");
+      setMaterial(data.material);
+    } catch (err) { setError(err instanceof Error ? err.message : "Generation failed."); }
+    finally { setBusy(false); }
+  }
+  function download() {
+    const link = document.createElement("a");
+    const objectUrl = URL.createObjectURL(new Blob([material],{type:"text/markdown"}));
+    link.href=objectUrl; link.download="study-material.md"; link.click();
+    setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+  }
   return (
     <div className={paper ? "workspace paper" : "workspace"}>
       <header className="topbar">
@@ -40,10 +61,12 @@ export default function Home() {
           {mode === "youtube" ? <><label htmlFor="source">YouTube video URL</label><input id="source" type="url" placeholder="https://www.youtube.com/watch?v=..." value={url} onChange={e => setUrl(e.target.value)}/></> : <><label htmlFor="transcript">Lecture transcript</label><textarea id="transcript" placeholder="Paste your transcript here..." maxLength={500000} value={transcript} onChange={e => setTranscript(e.target.value)}/><p className="muted text-xs mt-2">{transcript.length.toLocaleString()} / 500,000 characters</p></>}
           <div className="source-footer">
             <p className="muted text-xs">English &amp; Hindi · Long lecture support</p>
-            <button className="primary" disabled title="API integration is the next development phase"><Sparkles size={18}/> Generate study material</button>
+            <button className="primary" disabled={busy || (mode === "youtube" ? !url.trim() : transcript.trim().length < 30)} onClick={generate}><Sparkles size={18}/> {busy ? "Generating…" : "Generate study material"}</button>
           </div>
-          <p className="muted text-xs mt-3">Design preview — generation will be enabled after API integration.</p>
+          {busy && <p role="status" className="muted text-sm mt-3">Preparing your study guide. Long lectures may take several minutes.</p>}
+          {error && <p role="alert" className="mt-3 text-sm" style={{color:paper?"#a12727":"#ffaaaa"}}>{error}</p>}
         </section>
+        {material && <section className="source-card mt-8" aria-label="Generated study guide"><div className="source-head"><h2>Your study guide</h2><button className="primary" onClick={download}>Download Markdown</button></div><div className="study-output"><ReactMarkdown remarkPlugins={[remarkGfm]}>{material}</ReactMarkdown></div></section>}
         <div className="toolkit-title"><h2>Your learning toolkit</h2><span className="muted text-xs">04 MODULES</span></div>
         <section className="modules" aria-label="Learning modules">
           {modules.map(({icon: Icon,title,description},i) => <article className="module" key={title}><div className="module-top"><Icon size={24}/><span className="text-xs">0{i+1}</span></div><h3>{title}</h3><p>{description}</p></article>)}
